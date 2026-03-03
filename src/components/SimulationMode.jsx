@@ -50,14 +50,14 @@ export default function SimulationMode() {
             case 'crisis': return 'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-900/50';
             case 'resolved': return 'bg-clinical-50 dark:bg-clinical-900/10 border-clinical-200 dark:border-clinical-900/50';
             case 'failed': return 'bg-orange-50 dark:bg-orange-950/20 border-red-300 dark:border-red-800/50';
-            case 'dead': return 'bg-green-600/20 border-green-800'; // Make it greenish as requested
+            case 'dead': return 'bg-green-600 border-green-800'; // Make it fully greenish as requested
             default: return 'bg-white dark:bg-gray-800/50 border-gray-200 dark:border-gray-700/50';
         }
     };
 
     return (
-        <div className={`flex-[1] p-6 lg:p-12 transition-colors duration-1000 ${getBackgroundColor()} ${stage === 'crisis' ? 'animate-pulse-fast' : ''}`}>
-            <div className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 h-full min-h-[700px] ${stage === 'dead' ? 'pointer-events-none opacity-30' : ''}`}>
+        <div className={`flex-[1] relative p-6 lg:p-12 transition-colors duration-1000 ${getBackgroundColor()} ${stage === 'crisis' ? 'animate-pulse-fast' : ''}`}>
+            <div className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 h-full min-h-[700px] transition-opacity duration-1000 ${stage === 'dead' ? 'pointer-events-none opacity-0' : ''}`}>
 
                 {/* Left Panel: Clinical Monitor & Medical Cart */}
                 <div className="lg:col-span-4 flex flex-col space-y-6">
@@ -222,19 +222,15 @@ export default function SimulationMode() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 flex items-center justify-center bg-black/90 z-50"
+                        transition={{ duration: 1 }}
+                        className="absolute inset-0 flex items-center justify-center z-50 pointer-events-auto"
                     >
-                        <div className="text-center p-8 bg-gray-900 rounded-lg shadow-2xl border border-gray-700">
-                            <AlertTriangle className="w-16 h-16 mx-auto mb-4 text-red-500 animate-pulse" />
-                            <h2 className="text-3xl font-bold text-red-500 mb-2">SIMULATION ENDED</h2>
-                            <p className="text-lg text-gray-300 mb-6">Patient expired due to untreated crisis.</p>
-                            <button
-                                onClick={() => setStage('idle')}
-                                className="py-3 px-8 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold transition-all transform hover:scale-105 shadow-md"
-                            >
-                                Reset Simulation
-                            </button>
-                        </div>
+                        <button
+                            onClick={() => setStage('idle')}
+                            className="text-xs text-white border border-white/50 px-4 py-2 rounded-md hover:bg-green-700 transition-colors uppercase tracking-widest"
+                        >
+                            Reset Stimulation
+                        </button>
                     </motion.div>
                 )}
             </AnimatePresence>
