@@ -50,14 +50,14 @@ export default function SimulationMode() {
             case 'crisis': return 'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-900/50';
             case 'resolved': return 'bg-clinical-50 dark:bg-clinical-900/10 border-clinical-200 dark:border-clinical-900/50';
             case 'failed': return 'bg-orange-50 dark:bg-orange-950/20 border-red-300 dark:border-red-800/50';
-            case 'dead': return 'bg-green-600 border-green-800'; // Make it fully greenish as requested
+            case 'dead': return 'bg-green-950/40 border-green-900/50 mix-blend-multiply'; // Subtle dark green tint
             default: return 'bg-white dark:bg-gray-800/50 border-gray-200 dark:border-gray-700/50';
         }
     };
 
     return (
         <div className={`flex-[1] relative p-6 lg:p-12 transition-colors duration-1000 ${getBackgroundColor()} ${stage === 'crisis' ? 'animate-pulse-fast' : ''}`}>
-            <div className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 h-full min-h-[700px] transition-opacity duration-1000 ${stage === 'dead' ? 'pointer-events-none opacity-0' : ''}`}>
+            <div className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 h-full min-h-[700px] transition-opacity duration-1000 ${stage === 'dead' ? 'pointer-events-none opacity-30 grayscale' : ''}`}>
 
                 {/* Left Panel: Clinical Monitor & Medical Cart */}
                 <div className="lg:col-span-4 flex flex-col space-y-6">
@@ -223,11 +223,11 @@ export default function SimulationMode() {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 1 }}
-                        className="absolute inset-0 flex items-center justify-center z-50 pointer-events-auto"
+                        className="absolute inset-0 flex items-center justify-center z-50 pointer-events-auto bg-green-950/30 backdrop-blur-sm"
                     >
                         <button
                             onClick={() => setStage('idle')}
-                            className="text-xs text-white border border-white/50 px-4 py-2 rounded-md hover:bg-green-700 transition-colors uppercase tracking-widest"
+                            className="text-xs text-white border border-white/50 px-6 py-3 rounded-md hover:bg-green-700 hover:border-green-500 transition-colors uppercase tracking-widest bg-black/50 shadow-2xl backdrop-blur-md"
                         >
                             Reset Stimulation
                         </button>
