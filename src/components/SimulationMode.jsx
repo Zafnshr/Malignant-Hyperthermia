@@ -35,7 +35,8 @@ export default function SimulationMode() {
     };
 
     // Treatment selection
-    const handleTreatment = (treatment) => {
+    // Treatment selection logic has been moved to drop handlers
+    const handleDrop = (treatment) => {
         if (stage !== 'crisis') return;
         if (treatment === 'dantrolene') {
             setStage('resolved');
@@ -98,7 +99,9 @@ export default function SimulationMode() {
                                     className="flex flex-col space-y-4"
                                 >
                                     <div className="flex justify-between items-center text-sm font-medium text-gray-600 dark:text-gray-300">
-                                        <span>Medical Cart - Select Treatment</span>
+                                        <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                                            Medical Cart - <span className="text-clinical-500 font-bold hidden lg:inline">Drag drug to the receptor (Right)</span><span className="text-clinical-500 font-bold lg:hidden">Drag drug down to receptor</span>
+                                        </p>
                                         {stage === 'crisis' && (
                                             <span className="text-red-500 font-bold animate-pulse">
                                                 Time Critical: {timeLeft}s
@@ -106,33 +109,50 @@ export default function SimulationMode() {
                                         )}
                                     </div>
 
-                                    <button
-                                        disabled={stage !== 'crisis'}
-                                        onClick={() => handleTreatment('dantrolene')}
-                                        className={`relative overflow-hidden w-full py-4 px-4 rounded-lg font-bold border-2 transition-all flex justify-between items-center ${stage === 'resolved'
-                                            ? 'bg-clinical-500 border-clinical-500 text-white shadow-clinical-500/50 shadow-lg'
-                                            : stage !== 'crisis'
-                                                ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400'
-                                                : 'bg-white dark:bg-gray-800 border-clinical-500 text-clinical-600 hover:bg-clinical-50 dark:hover:bg-clinical-900/30'
-                                            }`}
-                                    >
-                                        <span className="text-left">Dantrolene Sodium (2.5 mg/kg IV)</span>
-                                        <ShieldCheck className={`w-6 h-6 ${stage === 'resolved' ? 'text-white' : 'text-clinical-500'}`} />
-                                    </button>
+                                    <div className="relative z-50">
+                                        <motion.div
+                                            drag={stage === 'crisis'}
+                                            dragSnapToOrigin={true}
+                                            onDragEnd={(e, info) => {
+                                                // Simplified hit detection for drop
+                                                if (info.offset.x > 100 || info.offset.y > 100) {
+                                                    handleDrop('dantrolene');
+                                                }
+                                            }}
+                                            whileDrag={{ scale: 1.05, zIndex: 999 }}
+                                            className={`relative w-full py-4 px-4 rounded-lg font-bold border-2 transition-colors flex justify-between items-center cursor-grab active:cursor-grabbing ${stage === 'resolved'
+                                                ? 'bg-clinical-500 border-clinical-500 text-white shadow-clinical-500/50 shadow-lg'
+                                                : stage !== 'crisis'
+                                                    ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400 cursor-not-allowed'
+                                                    : 'bg-white dark:bg-gray-800 border-clinical-500 text-clinical-600 shadow-md'
+                                                }`}
+                                        >
+                                            <span className="text-left font-semibold text-sm">Dantrolene Sodium (2.5 mg/kg IV)</span>
+                                            <ShieldCheck className={`w-5 h-5 shrink-0 ml-2 ${stage === 'resolved' ? 'text-white' : 'text-clinical-500'}`} />
+                                        </motion.div>
+                                    </div>
 
-                                    <button
-                                        disabled={stage !== 'crisis'}
-                                        onClick={() => handleTreatment('calcium_blocker')}
-                                        className={`relative overflow-hidden w-full py-4 px-4 rounded-lg font-bold border-2 transition-all flex justify-between items-center ${stage === 'failed'
-                                            ? 'bg-red-500 border-red-500 text-white shadow-red-500/50 shadow-lg'
-                                            : stage !== 'crisis'
-                                                ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400'
-                                                : 'bg-white dark:bg-gray-800 border-red-400 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30'
-                                            }`}
-                                    >
-                                        <span className="text-left">Calcium Channel Blocker</span>
-                                        <AlertTriangle className={`w-6 h-6 ${stage === 'failed' ? 'text-white' : 'text-red-500'}`} />
-                                    </button>
+                                    <div className="relative z-50">
+                                        <motion.div
+                                            drag={stage === 'crisis'}
+                                            dragSnapToOrigin={true}
+                                            onDragEnd={(e, info) => {
+                                                if (info.offset.x > 100 || info.offset.y > 100) {
+                                                    handleDrop('calcium_blocker');
+                                                }
+                                            }}
+                                            whileDrag={{ scale: 1.05, zIndex: 999 }}
+                                            className={`relative w-full py-4 px-4 rounded-lg font-bold border-2 transition-colors flex justify-between items-center cursor-grab active:cursor-grabbing ${stage === 'failed'
+                                                ? 'bg-red-500 border-red-500 text-white shadow-red-500/50 shadow-lg'
+                                                : stage !== 'crisis'
+                                                    ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400 cursor-not-allowed'
+                                                    : 'bg-white dark:bg-gray-800 border-red-400 text-red-600 shadow-md'
+                                                }`}
+                                        >
+                                            <span className="text-left font-semibold text-sm">Calcium Channel Blocker</span>
+                                            <AlertTriangle className={`w-5 h-5 shrink-0 ml-2 ${stage === 'failed' ? 'text-white' : 'text-red-500'}`} />
+                                        </motion.div>
+                                    </div>
 
                                     {stage === 'failed' && (
                                         <div className="mt-4 p-4 bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200 rounded-md border border-red-200 dark:border-red-800 text-sm font-semibold flex items-start">
@@ -263,8 +283,17 @@ function CellEnvironment({ stage }) {
                 <span className="text-red-200/50 font-bold text-2xl tracking-widest uppercase">Cytoplasm</span>
             </div>
 
-            {/* RYR1 Receptor */}
-            <div className="relative z-10 bg-gray-900 rounded-full p-6 border-8 border-gray-700 shadow-2xl flex flex-col items-center justify-center w-64 h-64">
+            {/* RYR1 Receptor Drop Zone */}
+            <div className="relative z-10 bg-gray-900 rounded-full p-6 border-8 border-gray-700 shadow-2xl flex flex-col items-center justify-center w-56 h-56 sm:w-64 sm:h-64">
+
+                {stage === 'crisis' && (
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: [0.3, 0.6, 0.3], scale: [1, 1.2, 1] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                        className="absolute inset-[-40px] rounded-full border-4 border-dashed border-clinical-500/60 pointer-events-none"
+                    />
+                )}
 
                 <motion.div
                     animate={
@@ -274,7 +303,7 @@ function CellEnvironment({ stage }) {
                                     { borderColor: '#4b5563' }
                     }
                     transition={{ duration: 0.2, repeat: stage === 'crisis' ? Infinity : 0 }}
-                    className="w-32 h-32 border-[12px] rounded-full flex items-center justify-center bg-gray-800 absolute overflow-hidden"
+                    className="w-24 h-24 sm:w-32 sm:h-32 border-[8px] sm:border-[12px] rounded-full flex items-center justify-center bg-gray-800 absolute overflow-hidden"
                 >
                     {/* Channel Hole */}
                     <motion.div
@@ -283,12 +312,13 @@ function CellEnvironment({ stage }) {
                             backgroundColor: stage === 'crisis' || stage === 'failed' ? '#ef4444' : stage === 'dead' ? '#7f1d1d' : stage === 'resolved' ? '#14b8a6' : '#9ca3af'
                         }}
                         transition={{ type: "spring", stiffness: 100 }}
-                        className="w-8 h-8 rounded-full"
+                        className="w-6 h-6 sm:w-8 sm:h-8 rounded-full"
                     />
                 </motion.div>
 
-                <div className="absolute -bottom-8 bg-gray-800 text-gray-200 px-4 py-1 rounded-full text-sm font-bold border border-gray-600 shadow-lg">
-                    RYR1 Receptor {stage === 'crisis' ? '(MUTATED)' : ''}
+                <div className="absolute -bottom-6 sm:-bottom-8 bg-gray-800 text-gray-200 px-3 sm:px-4 py-1 rounded-full text-xs sm:text-sm font-bold border border-gray-600 shadow-lg text-center leading-tight sm:leading-normal">
+                    RYR1 Receptor {stage === 'crisis' && <span className="block sm:inline text-red-400">(MUTATED)</span>}
+                    {stage === 'crisis' && <div className="text-[10px] text-clinical-400 mt-1 sm:hidden uppercase font-black">Drop Here</div>}
                 </div>
             </div>
 
