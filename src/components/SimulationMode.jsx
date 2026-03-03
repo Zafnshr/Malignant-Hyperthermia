@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, ShieldCheck, Zap, Server, Activity, ArrowRight } from 'lucide-react';
+import { AlertTriangle, ShieldCheck, Zap, Server, Activity, ArrowRight, Heart, Thermometer } from 'lucide-react';
 
 export default function SimulationMode() {
     const [stage, setStage] = useState('idle'); // idle -> crisis -> resolved | failed | dead
@@ -261,7 +261,7 @@ function Monitor({ stage }) {
             }, 1000);
         } else if (stage === 'dead') {
             // Flatline
-            setStats({ hr: 0, etco2: 0, temp: prev => prev.temp });
+            setStats(prev => ({ hr: 0, etco2: 0, temp: prev.temp }));
         } else if (stage === 'idle') {
             setStats({ hr: 80, etco2: 35, temp: 36.8 });
         }
