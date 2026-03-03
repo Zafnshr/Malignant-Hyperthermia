@@ -81,10 +81,10 @@ export default function SimulationMode() {
                                         disabled={stage !== 'crisis'}
                                         onClick={() => handleTreatment('dantrolene')}
                                         className={`relative overflow-hidden w-full py-4 px-4 rounded-lg font-bold border-2 transition-all flex justify-between items-center ${stage === 'resolved'
-                                                ? 'bg-clinical-500 border-clinical-500 text-white shadow-clinical-500/50 shadow-lg'
-                                                : stage !== 'crisis'
-                                                    ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400'
-                                                    : 'bg-white dark:bg-gray-800 border-clinical-500 text-clinical-600 hover:bg-clinical-50 dark:hover:bg-clinical-900/30'
+                                            ? 'bg-clinical-500 border-clinical-500 text-white shadow-clinical-500/50 shadow-lg'
+                                            : stage !== 'crisis'
+                                                ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400'
+                                                : 'bg-white dark:bg-gray-800 border-clinical-500 text-clinical-600 hover:bg-clinical-50 dark:hover:bg-clinical-900/30'
                                             }`}
                                     >
                                         <span className="text-left">Dantrolene Sodium (2.5 mg/kg IV)</span>
@@ -95,10 +95,10 @@ export default function SimulationMode() {
                                         disabled={stage !== 'crisis'}
                                         onClick={() => handleTreatment('calcium_blocker')}
                                         className={`relative overflow-hidden w-full py-4 px-4 rounded-lg font-bold border-2 transition-all flex justify-between items-center ${stage === 'failed'
-                                                ? 'bg-red-500 border-red-500 text-white shadow-red-500/50 shadow-lg'
-                                                : stage !== 'crisis'
-                                                    ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400'
-                                                    : 'bg-white dark:bg-gray-800 border-red-400 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30'
+                                            ? 'bg-red-500 border-red-500 text-white shadow-red-500/50 shadow-lg'
+                                            : stage !== 'crisis'
+                                                ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400'
+                                                : 'bg-white dark:bg-gray-800 border-red-400 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30'
                                             }`}
                                     >
                                         <span className="text-left">Calcium Channel Blocker</span>
@@ -137,7 +137,7 @@ export default function SimulationMode() {
                 </div>
 
                 {/* Right Panel: Cell Environment */}
-                <div className={`lg:col-span-8 rounded-2xl border-4 ${getBackgroundColor()} flex flex-col items-center justify-center relative overflow-hidden shadow-2xl transition-all duration-700`}>
+                <div className={`lg:col-span-8 min-h-[500px] lg:min-h-0 rounded-2xl border-4 ${getBackgroundColor()} flex flex-col items-center justify-center relative overflow-hidden shadow-2xl transition-all duration-700`}>
                     <CellEnvironment stage={stage} />
                 </div>
             </div>

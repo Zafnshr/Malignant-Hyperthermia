@@ -8,7 +8,7 @@ function App() {
     const [mode, setMode] = useState('simulation'); // 'simulation' | 'review'
 
     return (
-        <div className="min-h-screen flex flex-col pt-16">
+        <div className="min-h-screen flex flex-col">
             <Navbar mode={mode} setMode={setMode} />
 
             <main className="flex-1 flex flex-col">
