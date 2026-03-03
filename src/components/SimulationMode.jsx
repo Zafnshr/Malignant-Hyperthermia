@@ -46,14 +46,18 @@ export default function SimulationMode() {
     };
 
     const getBackgroundColor = () => {
-        if (stage === 'crisis' || stage === 'failed' || stage === 'dead') return 'bg-alert-900/10 border-alert-500/50';
-        if (stage === 'resolved') return 'bg-clinical-900/10 border-clinical-500/50';
-        return 'bg-gray-900/5 border-gray-700/50';
+        switch (stage) {
+            case 'crisis': return 'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-900/50';
+            case 'resolved': return 'bg-clinical-50 dark:bg-clinical-900/10 border-clinical-200 dark:border-clinical-900/50';
+            case 'failed': return 'bg-orange-50 dark:bg-orange-950/20 border-red-300 dark:border-red-800/50';
+            case 'dead': return 'bg-green-600/20 border-green-800'; // Make it greenish as requested
+            default: return 'bg-white dark:bg-gray-800/50 border-gray-200 dark:border-gray-700/50';
+        }
     };
 
     return (
-        <div className={`flex-[1] p-6 lg:p-12 transition-colors duration-1000 ${stage === 'crisis' ? 'animate-pulse-fast bg-red-50 dark:bg-red-950/20' : stage === 'dead' ? 'bg-red-900 font-bold dark:bg-black/90' : 'bg-transparent'}`}>
-            <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 h-full min-h-[700px]">
+        <div className={`flex-[1] p-6 lg:p-12 transition-colors duration-1000 ${getBackgroundColor()} ${stage === 'crisis' ? 'animate-pulse-fast' : ''}`}>
+            <div className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 h-full min-h-[700px] ${stage === 'dead' ? 'pointer-events-none opacity-30' : ''}`}>
 
                 {/* Left Panel: Clinical Monitor & Medical Cart */}
                 <div className="lg:col-span-4 flex flex-col space-y-6">
@@ -114,20 +118,25 @@ export default function SimulationMode() {
                                             drag={stage === 'crisis'}
                                             dragSnapToOrigin={true}
                                             onDragEnd={(e, info) => {
-                                                // Simplified hit detection for drop
-                                                if (info.offset.x > 100 || info.offset.y > 100) {
+                                                if (info.offset.x > 80 || info.offset.y > 80 || info.offset.x < -80 || info.offset.y < -80) {
                                                     handleDrop('dantrolene');
                                                 }
                                             }}
+                                            onClick={() => handleDrop('dantrolene')}
+                                            style={{ touchAction: 'none' }}
                                             whileDrag={{ scale: 1.05, zIndex: 999 }}
-                                            className={`relative w-full py-4 px-4 rounded-lg font-bold border-2 transition-colors flex justify-between items-center cursor-grab active:cursor-grabbing ${stage === 'resolved'
+                                            whileHover={{ scale: stage === 'crisis' ? 1.02 : 1 }}
+                                            className={`relative w-full py-4 px-4 rounded-lg font-bold border-2 transition-colors flex justify-between items-center ${stage === 'crisis' ? 'cursor-grab active:cursor-grabbing' : 'cursor-not-allowed'} ${stage === 'resolved'
                                                 ? 'bg-clinical-500 border-clinical-500 text-white shadow-clinical-500/50 shadow-lg'
                                                 : stage !== 'crisis'
-                                                    ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400 cursor-not-allowed'
-                                                    : 'bg-white dark:bg-gray-800 border-clinical-500 text-clinical-600 shadow-md'
+                                                    ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400'
+                                                    : 'bg-white dark:bg-gray-800 border-clinical-500 text-clinical-600 shadow-md hover:bg-clinical-50 dark:hover:bg-clinical-900/40'
                                                 }`}
                                         >
-                                            <span className="text-left font-semibold text-sm">Dantrolene Sodium (2.5 mg/kg IV)</span>
+                                            <span className="text-left font-semibold text-sm">
+                                                Dantrolene Sodium (2.5 mg/kg IV)
+                                                <span className="block text-xs font-normal opacity-75 mt-1">Tap or drag to receptor</span>
+                                            </span>
                                             <ShieldCheck className={`w-5 h-5 shrink-0 ml-2 ${stage === 'resolved' ? 'text-white' : 'text-clinical-500'}`} />
                                         </motion.div>
                                     </div>
@@ -137,19 +146,25 @@ export default function SimulationMode() {
                                             drag={stage === 'crisis'}
                                             dragSnapToOrigin={true}
                                             onDragEnd={(e, info) => {
-                                                if (info.offset.x > 100 || info.offset.y > 100) {
+                                                if (info.offset.x > 80 || info.offset.y > 80 || info.offset.x < -80 || info.offset.y < -80) {
                                                     handleDrop('calcium_blocker');
                                                 }
                                             }}
+                                            onClick={() => handleDrop('calcium_blocker')}
+                                            style={{ touchAction: 'none' }}
                                             whileDrag={{ scale: 1.05, zIndex: 999 }}
-                                            className={`relative w-full py-4 px-4 rounded-lg font-bold border-2 transition-colors flex justify-between items-center cursor-grab active:cursor-grabbing ${stage === 'failed'
+                                            whileHover={{ scale: stage === 'crisis' ? 1.02 : 1 }}
+                                            className={`relative w-full py-4 px-4 rounded-lg font-bold border-2 transition-colors flex justify-between items-center ${stage === 'crisis' ? 'cursor-grab active:cursor-grabbing' : 'cursor-not-allowed'} ${stage === 'failed'
                                                 ? 'bg-red-500 border-red-500 text-white shadow-red-500/50 shadow-lg'
                                                 : stage !== 'crisis'
-                                                    ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400 cursor-not-allowed'
-                                                    : 'bg-white dark:bg-gray-800 border-red-400 text-red-600 shadow-md'
+                                                    ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400'
+                                                    : 'bg-white dark:bg-gray-800 border-red-400 text-red-600 shadow-md hover:bg-red-50 dark:hover:bg-red-900/40'
                                                 }`}
                                         >
-                                            <span className="text-left font-semibold text-sm">Calcium Channel Blocker</span>
+                                            <span className="text-left font-semibold text-sm">
+                                                Calcium Channel Blocker
+                                                <span className="block text-xs font-normal opacity-75 mt-1">Tap or drag to receptor</span>
+                                            </span>
                                             <AlertTriangle className={`w-5 h-5 shrink-0 ml-2 ${stage === 'failed' ? 'text-white' : 'text-red-500'}`} />
                                         </motion.div>
                                     </div>
@@ -199,6 +214,30 @@ export default function SimulationMode() {
                     <CellEnvironment stage={stage} />
                 </div>
             </div>
+
+            {/* Full-screen overlay for 'dead' stage */}
+            <AnimatePresence>
+                {stage === 'dead' && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="absolute inset-0 flex items-center justify-center bg-black/90 z-50"
+                    >
+                        <div className="text-center p-8 bg-gray-900 rounded-lg shadow-2xl border border-gray-700">
+                            <AlertTriangle className="w-16 h-16 mx-auto mb-4 text-red-500 animate-pulse" />
+                            <h2 className="text-3xl font-bold text-red-500 mb-2">SIMULATION ENDED</h2>
+                            <p className="text-lg text-gray-300 mb-6">Patient expired due to untreated crisis.</p>
+                            <button
+                                onClick={() => setStage('idle')}
+                                className="py-3 px-8 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold transition-all transform hover:scale-105 shadow-md"
+                            >
+                                Reset Simulation
+                            </button>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
@@ -234,33 +273,84 @@ function Monitor({ stage }) {
     }, [stage]);
 
     return (
-        <div className="bg-black text-green-500 rounded-xl p-6 font-mono shadow-[0_0_20px_rgba(0,0,0,0.5)] border-4 border-gray-800 relative">
+        <div className="bg-black text-green-500 rounded-xl p-6 font-mono shadow-[0_0_20px_rgba(0,0,0,0.5)] border-4 border-gray-800 relative overflow-hidden">
             <div className="absolute top-2 right-4 text-xs text-gray-500 flex items-center"><Activity className="w-4 h-4 mr-1 shrink-0" /> MONITOR</div>
 
-            <div className="grid grid-cols-2 gap-4 mt-2">
-                <div className="flex flex-col">
-                    <span className="text-sm text-gray-400">HR (bpm)</span>
-                    <span className={`text-4xl ${stats.hr > 110 ? 'text-red-500 font-bold animate-pulse' : 'text-green-500'}`}>
-                        {stats.hr}
-                    </span>
-                    {stats.hr > 110 && <span className="text-xs text-red-500">TACHYCARDIA</span>}
+            {/* Grid Background */}
+            <div className="absolute inset-0 opacity-10 pointer-events-none z-0" style={{ backgroundImage: 'linear-gradient(#0f0 1px, transparent 1px), linear-gradient(90deg, #0f0 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
+
+            {/* Sweep Line Animation (Alive) */}
+            {stage !== 'dead' && (
+                <motion.div
+                    className="absolute inset-y-0 left-0 w-2 bg-green-400/50 blur-[2px] z-0"
+                    animate={{ left: ['0%', '100%'] }}
+                    transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
+                />
+            )}
+
+            <div className="grid grid-cols-2 gap-6 relative z-10 mt-4">
+                <div className="bg-gray-900/80 p-4 rounded-lg border border-gray-800 relative">
+                    <div className="text-xs text-green-400/70 mb-1 flex items-center justify-between">
+                        <span>HEART RATE</span>
+                        {stage !== 'dead' && <Heart className={`w-3 h-3 ${stage === 'crisis' ? 'animate-ping text-red-500' : 'animate-pulse'}`} />}
+                    </div>
+                    <div className="flex items-end justify-between">
+                        <div className={`text-4xl sm:text-5xl font-bold ${stage === 'crisis' ? 'text-red-500' : 'text-green-500'} transition-colors duration-300 font-mono tracking-tighter`}>
+                            {stats.hr}
+                        </div>
+                        <div className="text-sm font-bold text-gray-500 mb-1">bpm</div>
+                    </div>
                 </div>
 
-                <div className="flex flex-col">
-                    <span className="text-sm text-gray-400">EtCO₂ (mmHg)</span>
-                    <span className={`text-4xl ${stats.etco2 > 45 ? 'text-yellow-400 font-bold animate-pulse' : 'text-blue-400'}`}>
-                        {stats.etco2}
-                    </span>
-                    {stats.etco2 > 45 && <span className="text-xs text-yellow-400">EARLY SIGN ↑</span>}
+                <div className="bg-gray-900/80 p-4 rounded-lg border border-gray-800 relative">
+                    <div className="text-xs text-green-400/70 mb-1 flex items-center justify-between">
+                        <span>ETCO2</span>
+                        {stage !== 'dead' && <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />}
+                    </div>
+                    <div className="flex items-end justify-between">
+                        <div className={`text-4xl sm:text-5xl font-bold ${stage === 'crisis' ? 'text-red-500 animate-pulse' : 'text-green-500'} transition-colors duration-300 font-mono tracking-tighter`}>
+                            {stats.etco2}
+                        </div>
+                        <div className="text-sm font-bold text-gray-500 mb-1">mmHg</div>
+                    </div>
                 </div>
 
-                <div className="flex flex-col col-span-2 mt-4 pt-4 border-t border-gray-800">
-                    <span className="text-sm text-gray-400">TEMP (°C) - Late Sign</span>
-                    <span className={`text-3xl ${stats.temp > 38 ? 'text-red-500 font-bold' : 'text-orange-400'}`}>
-                        {stats.temp.toFixed(1)}
-                    </span>
+                <div className="col-span-2 bg-gray-900/80 p-4 rounded-lg border border-gray-800 flex justify-between items-center relative">
+                    <div>
+                        <div className="text-xs text-green-400/70 mb-1 flex items-center">
+                            <Thermometer className="w-3 h-3 mr-1" /> CORE TEMP
+                        </div>
+                        <div className={`text-3xl font-bold ${stage === 'crisis' ? 'text-orange-500' : 'text-green-500'} transition-colors duration-300 font-mono tracking-tighter`}>
+                            {stats.temp.toFixed(1)}°C
+                        </div>
+                    </div>
+                    {/* Simulated Waveform Line */}
+                    <div className="flex-1 ml-4 h-12 flex items-center opacity-60">
+                        {stage === 'dead' ? (
+                            <div className="w-full h-0.5 bg-red-600 rounded-full" /> // Flatline
+                        ) : (
+                            <svg className="w-full h-full" viewBox="0 0 100 20" preserveAspectRatio="none">
+                                <motion.path
+                                    d={stage === 'crisis'
+                                        ? "M0,10 L10,10 L15,0 L20,20 L25,5 L30,10 L100,10" // Tachycardia/chaotic
+                                        : "M0,10 L40,10 L45,0 L50,15 L55,10 L100,10" // Normal sinus rhythm
+                                    }
+                                    fill="none"
+                                    stroke={stage === 'crisis' ? '#ef4444' : '#22c55e'}
+                                    strokeWidth="1.5"
+                                    vectorEffect="non-scaling-stroke"
+                                    animate={{ x: [-100, 0] }}
+                                    transition={{ duration: stage === 'crisis' ? 0.5 : 1, repeat: Infinity, ease: "linear" }}
+                                />
+                            </svg>
+                        )}
+                    </div>
                 </div>
             </div>
+
+            {stage === 'dead' && (
+                <div className="absolute inset-0 bg-red-900/20 z-20 pointer-events-none mix-blend-color-burn" />
+            )}
         </div>
     );
 }
@@ -272,15 +362,15 @@ function CellEnvironment({ stage }) {
         <div className="relative w-full h-full flex items-center justify-center p-8 bg-gradient-to-br from-blue-900/20 to-purple-900/20">
 
             {/* Sarcoplasmic Reticulum */}
-            <div className="absolute top-10 left-10 right-10 h-1/3 bg-blue-500/10 rounded-[3rem] border-4 border-blue-500/30 flex items-center justify-center overflow-hidden z-0">
-                <span className="text-blue-200/50 font-bold text-2xl tracking-widest uppercase">Sarcoplasmic Reticulum (SR)</span>
+            <div className="absolute top-4 sm:top-10 left-4 sm:left-10 right-4 sm:right-10 h-28 sm:h-32 lg:h-1/4 bg-blue-500/10 rounded-2xl sm:rounded-[3rem] border-4 border-blue-500/30 flex items-center justify-center overflow-hidden z-0 shadow-inner">
+                <span className="text-blue-200/50 font-bold text-center text-sm sm:text-xl lg:text-2xl tracking-wide sm:tracking-widest uppercase px-4 z-10 w-full flex items-center justify-center">Sarcoplasmic Reticulum (SR)</span>
                 {/* Calcium Reservoir */}
                 <div className="absolute inset-0 bg-blue-400/20" />
             </div>
 
             {/* Cytoplasm */}
-            <div className="absolute bottom-10 left-10 right-10 h-1/3 bg-red-500/5 rounded-[3rem] border-4 border-red-500/20 flex flex-col items-center justify-center z-0">
-                <span className="text-red-200/50 font-bold text-2xl tracking-widest uppercase">Cytoplasm</span>
+            <div className="absolute bottom-4 sm:bottom-10 left-4 sm:left-10 right-4 sm:right-10 h-28 sm:h-32 lg:h-1/4 bg-red-500/5 rounded-2xl sm:rounded-[3rem] border-4 border-red-500/20 flex flex-col items-center justify-center z-0 shadow-inner">
+                <span className="text-red-200/50 font-bold text-center text-sm sm:text-xl lg:text-2xl tracking-wide sm:tracking-widest uppercase px-4">Cytoplasm</span>
             </div>
 
             {/* RYR1 Receptor Drop Zone */}
