@@ -1,0 +1,279 @@
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { AlertTriangle, ShieldCheck, Zap, Server, Activity, ArrowRight } from 'lucide-react';
+
+export default function SimulationMode() {
+    const [stage, setStage] = useState('idle'); // idle -> crisis -> resolved | failed
+
+    // Triggering the crisis
+    const handleTrigger = () => {
+        setStage('crisis');
+    };
+
+    // Treatment selection
+    const handleTreatment = (treatment) => {
+        if (stage !== 'crisis') return;
+        if (treatment === 'dantrolene') {
+            setStage('resolved');
+        } else if (treatment === 'calcium_blocker') {
+            setStage('failed');
+        }
+    };
+
+    const getBackgroundColor = () => {
+        if (stage === 'crisis' || stage === 'failed') return 'bg-alert-900/10 border-alert-500/50';
+        if (stage === 'resolved') return 'bg-clinical-900/10 border-clinical-500/50';
+        return 'bg-gray-900/5 border-gray-700/50';
+    };
+
+    return (
+        <div className={`flex-[1] p-6 lg:p-12 transition-colors duration-1000 ${stage === 'crisis' ? 'animate-pulse-fast bg-red-50 dark:bg-red-950/20' : 'bg-transparent'}`}>
+            <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 h-full min-h-[700px]">
+
+                {/* Left Panel: Clinical Monitor & Medical Cart */}
+                <div className="lg:col-span-4 flex flex-col space-y-6">
+                    <Monitor stage={stage} />
+
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 flex-1 flex flex-col relative overflow-hidden">
+                        <h3 className="font-bold text-lg mb-4 text-gray-800 dark:text-gray-100 flex items-center">
+                            <Zap className="w-5 h-5 mr-2 text-clinical-500" /> Actions
+                        </h3>
+
+                        <AnimatePresence mode="popLayout">
+                            {stage === 'idle' && (
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0 }}
+                                    className="flex flex-col items-center justify-center flex-1 space-y-4"
+                                >
+                                    <p className="text-sm text-center text-gray-500 dark:text-gray-400">
+                                        Patient is stable under general anesthesia. Select a triggering agent to observe the mechanism.
+                                    </p>
+                                    <button
+                                        onClick={handleTrigger}
+                                        className="w-full py-4 px-6 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold transition-all transform hover:scale-105 shadow-md flex items-center justify-center space-x-2"
+                                    >
+                                        <span>Administer Volatile Anesthetic</span>
+                                        <ArrowRight className="w-4 h-4" />
+                                    </button>
+                                    <button
+                                        onClick={handleTrigger}
+                                        className="w-full py-4 px-6 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold transition-all transform hover:scale-105 shadow-md flex items-center justify-center space-x-2"
+                                    >
+                                        <span>Administer Succinylcholine</span>
+                                        <ArrowRight className="w-4 h-4" />
+                                    </button>
+                                </motion.div>
+                            )}
+
+                            {(stage === 'crisis' || stage === 'failed' || stage === 'resolved') && (
+                                <motion.div
+                                    initial={{ opacity: 0, x: -50 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    className="flex flex-col space-y-4"
+                                >
+                                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                                        Medical Cart - Select Treatment
+                                    </p>
+
+                                    <button
+                                        disabled={stage !== 'crisis'}
+                                        onClick={() => handleTreatment('dantrolene')}
+                                        className={`relative overflow-hidden w-full py-4 px-4 rounded-lg font-bold border-2 transition-all flex justify-between items-center ${stage === 'resolved'
+                                                ? 'bg-clinical-500 border-clinical-500 text-white shadow-clinical-500/50 shadow-lg'
+                                                : stage !== 'crisis'
+                                                    ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400'
+                                                    : 'bg-white dark:bg-gray-800 border-clinical-500 text-clinical-600 hover:bg-clinical-50 dark:hover:bg-clinical-900/30'
+                                            }`}
+                                    >
+                                        <span className="text-left">Dantrolene Sodium (2.5 mg/kg IV)</span>
+                                        <ShieldCheck className={`w-6 h-6 ${stage === 'resolved' ? 'text-white' : 'text-clinical-500'}`} />
+                                    </button>
+
+                                    <button
+                                        disabled={stage !== 'crisis'}
+                                        onClick={() => handleTreatment('calcium_blocker')}
+                                        className={`relative overflow-hidden w-full py-4 px-4 rounded-lg font-bold border-2 transition-all flex justify-between items-center ${stage === 'failed'
+                                                ? 'bg-red-500 border-red-500 text-white shadow-red-500/50 shadow-lg'
+                                                : stage !== 'crisis'
+                                                    ? 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400'
+                                                    : 'bg-white dark:bg-gray-800 border-red-400 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30'
+                                            }`}
+                                    >
+                                        <span className="text-left">Calcium Channel Blocker</span>
+                                        <AlertTriangle className={`w-6 h-6 ${stage === 'failed' ? 'text-white' : 'text-red-500'}`} />
+                                    </button>
+
+                                    {stage === 'failed' && (
+                                        <div className="mt-4 p-4 bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200 rounded-md border border-red-200 dark:border-red-800 text-sm font-semibold flex items-start">
+                                            <AlertTriangle className="w-5 h-5 mr-2 shrink-0" />
+                                            <div>
+                                                CRITICAL FAILURE: Calcium channel blockers must NEVER be used with Dantrolene. This leads to life-threatening hyperkalemia and myocardial depression.
+                                            </div>
+                                        </div>
+                                    )}
+                                    {stage === 'resolved' && (
+                                        <div className="mt-4 p-4 bg-clinical-100 dark:bg-clinical-900/40 text-clinical-800 dark:text-clinical-200 rounded-md border border-clinical-200 dark:border-clinical-800 text-sm font-semibold flex items-start">
+                                            <ShieldCheck className="w-5 h-5 mr-2 shrink-0" />
+                                            <div>
+                                                CRISIS RESOLVED: Dantrolene has successfully locked the RYR1 receptor, Halting Ca²⁺ release.
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {(stage === 'failed' || stage === 'resolved') && (
+                                        <button
+                                            onClick={() => setStage('idle')}
+                                            className="mt-6 text-sm underline text-gray-500 hover:text-gray-800 dark:hover:text-gray-300 text-center w-full py-2"
+                                        >
+                                            Reset Simulation
+                                        </button>
+                                    )}
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
+                </div>
+
+                {/* Right Panel: Cell Environment */}
+                <div className={`lg:col-span-8 rounded-2xl border-4 ${getBackgroundColor()} flex flex-col items-center justify-center relative overflow-hidden shadow-2xl transition-all duration-700`}>
+                    <CellEnvironment stage={stage} />
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function Monitor({ stage }) {
+    const [stats, setStats] = useState({ hr: 80, etco2: 35, temp: 36.8 });
+
+    useEffect(() => {
+        let interval;
+        if (stage === 'crisis') {
+            interval = setInterval(() => {
+                setStats(prev => ({
+                    hr: Math.min(prev.hr + Math.floor(Math.random() * 5) + 2, 160),
+                    etco2: Math.min(prev.etco2 + Math.floor(Math.random() * 2) + 1, 80),
+                    temp: Math.min(prev.temp + 0.1, 41.5)
+                }));
+            }, 1000);
+        } else if (stage === 'resolved') {
+            interval = setInterval(() => {
+                setStats(prev => ({
+                    hr: Math.max(prev.hr - 5, 85),
+                    etco2: Math.max(prev.etco2 - 2, 40),
+                    temp: Math.max(prev.temp - 0.2, 37.5)
+                }));
+            }, 1000);
+        } else if (stage === 'idle') {
+            setStats({ hr: 80, etco2: 35, temp: 36.8 });
+        }
+        return () => clearInterval(interval);
+    }, [stage]);
+
+    return (
+        <div className="bg-black text-green-500 rounded-xl p-6 font-mono shadow-[0_0_20px_rgba(0,0,0,0.5)] border-4 border-gray-800 relative">
+            <div className="absolute top-2 right-4 text-xs text-gray-500 flex items-center"><Activity className="w-4 h-4 mr-1 shrink-0" /> MONITOR</div>
+
+            <div className="grid grid-cols-2 gap-4 mt-2">
+                <div className="flex flex-col">
+                    <span className="text-sm text-gray-400">HR (bpm)</span>
+                    <span className={`text-4xl ${stats.hr > 110 ? 'text-red-500 font-bold animate-pulse' : 'text-green-500'}`}>
+                        {stats.hr}
+                    </span>
+                    {stats.hr > 110 && <span className="text-xs text-red-500">TACHYCARDIA</span>}
+                </div>
+
+                <div className="flex flex-col">
+                    <span className="text-sm text-gray-400">EtCO₂ (mmHg)</span>
+                    <span className={`text-4xl ${stats.etco2 > 45 ? 'text-yellow-400 font-bold animate-pulse' : 'text-blue-400'}`}>
+                        {stats.etco2}
+                    </span>
+                    {stats.etco2 > 45 && <span className="text-xs text-yellow-400">EARLY SIGN ↑</span>}
+                </div>
+
+                <div className="flex flex-col col-span-2 mt-4 pt-4 border-t border-gray-800">
+                    <span className="text-sm text-gray-400">TEMP (°C) - Late Sign</span>
+                    <span className={`text-3xl ${stats.temp > 38 ? 'text-red-500 font-bold' : 'text-orange-400'}`}>
+                        {stats.temp.toFixed(1)}
+                    </span>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function CellEnvironment({ stage }) {
+    const caParticles = Array.from({ length: 40 });
+
+    return (
+        <div className="relative w-full h-full flex items-center justify-center p-8 bg-gradient-to-br from-blue-900/20 to-purple-900/20">
+
+            {/* Sarcoplasmic Reticulum */}
+            <div className="absolute top-10 left-10 right-10 h-1/3 bg-blue-500/10 rounded-[3rem] border-4 border-blue-500/30 flex items-center justify-center overflow-hidden z-0">
+                <span className="text-blue-200/50 font-bold text-2xl tracking-widest uppercase">Sarcoplasmic Reticulum (SR)</span>
+                {/* Calcium Reservoir */}
+                <div className="absolute inset-0 bg-blue-400/20" />
+            </div>
+
+            {/* Cytoplasm */}
+            <div className="absolute bottom-10 left-10 right-10 h-1/3 bg-red-500/5 rounded-[3rem] border-4 border-red-500/20 flex flex-col items-center justify-center z-0">
+                <span className="text-red-200/50 font-bold text-2xl tracking-widest uppercase">Cytoplasm</span>
+            </div>
+
+            {/* RYR1 Receptor */}
+            <div className="relative z-10 bg-gray-900 rounded-full p-6 border-8 border-gray-700 shadow-2xl flex flex-col items-center justify-center w-64 h-64">
+
+                <motion.div
+                    animate={
+                        stage === 'crisis' ? { rotate: [0, 5, -5, 0], scale: 1.1, borderColor: '#ef4444' } :
+                            stage === 'resolved' ? { rotate: 0, scale: 1, borderColor: '#14b8a6' } :
+                                { borderColor: '#4b5563' }
+                    }
+                    transition={{ duration: 0.2, repeat: stage === 'crisis' ? Infinity : 0 }}
+                    className="w-32 h-32 border-[12px] rounded-full flex items-center justify-center bg-gray-800 absolute overflow-hidden"
+                >
+                    {/* Channel Hole */}
+                    <motion.div
+                        animate={{
+                            scale: stage === 'crisis' || stage === 'failed' ? 5 : stage === 'resolved' ? 0.2 : 1,
+                            backgroundColor: stage === 'crisis' || stage === 'failed' ? '#ef4444' : stage === 'resolved' ? '#14b8a6' : '#9ca3af'
+                        }}
+                        transition={{ type: "spring", stiffness: 100 }}
+                        className="w-8 h-8 rounded-full"
+                    />
+                </motion.div>
+
+                <div className="absolute -bottom-8 bg-gray-800 text-gray-200 px-4 py-1 rounded-full text-sm font-bold border border-gray-600 shadow-lg">
+                    RYR1 Receptor {stage === 'crisis' ? '(MUTATED)' : ''}
+                </div>
+            </div>
+
+            {/* Calcium Particles flowing */}
+            <AnimatePresence>
+                {(stage === 'crisis' || stage === 'failed') && caParticles.map((_, i) => (
+                    <motion.div
+                        key={i}
+                        initial={{ opacity: 0, y: -100, x: (Math.random() - 0.5) * 100, scale: 0 }}
+                        animate={{
+                            opacity: [0, 1, 0],
+                            y: 200 + Math.random() * 100,
+                            x: (Math.random() - 0.5) * 400,
+                            scale: [0, 1.5, 0.5]
+                        }}
+                        exit={{ opacity: 0, scale: 0 }}
+                        transition={{
+                            duration: 1 + Math.random() * 2,
+                            repeat: stage === 'failed' ? Infinity : Infinity,
+                            delay: Math.random() * 2
+                        }}
+                        className="absolute rounded-full bg-blue-400 shadow-[0_0_10px_#60a5fa] w-4 h-4 z-20 font-bold text-[8px] flex items-center justify-center text-blue-900"
+                    >
+                        Ca²⁺
+                    </motion.div>
+                ))}
+            </AnimatePresence>
+        </div>
+    );
+}
