@@ -3,7 +3,31 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, ShieldCheck, Zap, Server, Activity, ArrowRight } from 'lucide-react';
 
 export default function SimulationMode() {
-    const [stage, setStage] = useState('idle'); // idle -> crisis -> resolved | failed
+    const [stage, setStage] = useState('idle'); // idle -> crisis -> resolved | failed | dead
+    const [timeLeft, setTimeLeft] = useState(30);
+
+    // Crisis Progression Timer
+    useEffect(() => {
+        let timer;
+        let countdown;
+        if (stage === 'crisis') {
+            setTimeLeft(30);
+            countdown = setInterval(() => {
+                setTimeLeft((prev) => Math.max(prev - 1, 0));
+            }, 1000);
+
+            timer = setTimeout(() => {
+                setStage('dead');
+            }, 30000); // 30 seconds until death if untreated
+        } else if (stage === 'idle') {
+            setTimeLeft(30);
+        }
+
+        return () => {
+            clearTimeout(timer);
+            clearInterval(countdown);
+        };
+    }, [stage]);
 
     // Triggering the crisis
     const handleTrigger = () => {
@@ -21,13 +45,13 @@ export default function SimulationMode() {
     };
 
     const getBackgroundColor = () => {
-        if (stage === 'crisis' || stage === 'failed') return 'bg-alert-900/10 border-alert-500/50';
+        if (stage === 'crisis' || stage === 'failed' || stage === 'dead') return 'bg-alert-900/10 border-alert-500/50';
         if (stage === 'resolved') return 'bg-clinical-900/10 border-clinical-500/50';
         return 'bg-gray-900/5 border-gray-700/50';
     };
 
     return (
-        <div className={`flex-[1] p-6 lg:p-12 transition-colors duration-1000 ${stage === 'crisis' ? 'animate-pulse-fast bg-red-50 dark:bg-red-950/20' : 'bg-transparent'}`}>
+        <div className={`flex-[1] p-6 lg:p-12 transition-colors duration-1000 ${stage === 'crisis' ? 'animate-pulse-fast bg-red-50 dark:bg-red-950/20' : stage === 'dead' ? 'bg-red-900 font-bold dark:bg-black/90' : 'bg-transparent'}`}>
             <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 h-full min-h-[700px]">
 
                 {/* Left Panel: Clinical Monitor & Medical Cart */}
@@ -67,15 +91,20 @@ export default function SimulationMode() {
                                 </motion.div>
                             )}
 
-                            {(stage === 'crisis' || stage === 'failed' || stage === 'resolved') && (
+                            {(stage === 'crisis' || stage === 'failed' || stage === 'resolved' || stage === 'dead') && (
                                 <motion.div
                                     initial={{ opacity: 0, x: -50 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     className="flex flex-col space-y-4"
                                 >
-                                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                                        Medical Cart - Select Treatment
-                                    </p>
+                                    <div className="flex justify-between items-center text-sm font-medium text-gray-600 dark:text-gray-300">
+                                        <span>Medical Cart - Select Treatment</span>
+                                        {stage === 'crisis' && (
+                                            <span className="text-red-500 font-bold animate-pulse">
+                                                Time Critical: {timeLeft}s
+                                            </span>
+                                        )}
+                                    </div>
 
                                     <button
                                         disabled={stage !== 'crisis'}
@@ -122,7 +151,16 @@ export default function SimulationMode() {
                                         </div>
                                     )}
 
-                                    {(stage === 'failed' || stage === 'resolved') && (
+                                    {stage === 'dead' && (
+                                        <div className="mt-4 p-4 bg-red-950 text-red-300 rounded-md border border-red-800 text-sm font-bold flex items-start font-mono shadow-2xl">
+                                            <AlertTriangle className="w-5 h-5 mr-2 shrink-0 animate-pulse" />
+                                            <div>
+                                                PATIENT EXPIRED: The patient was left in an untreated hypermetabolic crisis for critical duration, leading to complete cardiovascular and metabolic failure.
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {(stage === 'failed' || stage === 'resolved' || stage === 'dead') && (
                                         <button
                                             onClick={() => setStage('idle')}
                                             className="mt-6 text-sm underline text-gray-500 hover:text-gray-800 dark:hover:text-gray-300 text-center w-full py-2"
@@ -166,6 +204,9 @@ function Monitor({ stage }) {
                     temp: Math.max(prev.temp - 0.2, 37.5)
                 }));
             }, 1000);
+        } else if (stage === 'dead') {
+            // Flatline
+            setStats({ hr: 0, etco2: 0, temp: prev => prev.temp });
         } else if (stage === 'idle') {
             setStats({ hr: 80, etco2: 35, temp: 36.8 });
         }
@@ -229,7 +270,8 @@ function CellEnvironment({ stage }) {
                     animate={
                         stage === 'crisis' ? { rotate: [0, 5, -5, 0], scale: 1.1, borderColor: '#ef4444' } :
                             stage === 'resolved' ? { rotate: 0, scale: 1, borderColor: '#14b8a6' } :
-                                { borderColor: '#4b5563' }
+                                stage === 'dead' ? { rotate: 0, scale: 1, borderColor: '#7f1d1d' } :
+                                    { borderColor: '#4b5563' }
                     }
                     transition={{ duration: 0.2, repeat: stage === 'crisis' ? Infinity : 0 }}
                     className="w-32 h-32 border-[12px] rounded-full flex items-center justify-center bg-gray-800 absolute overflow-hidden"
@@ -237,8 +279,8 @@ function CellEnvironment({ stage }) {
                     {/* Channel Hole */}
                     <motion.div
                         animate={{
-                            scale: stage === 'crisis' || stage === 'failed' ? 5 : stage === 'resolved' ? 0.2 : 1,
-                            backgroundColor: stage === 'crisis' || stage === 'failed' ? '#ef4444' : stage === 'resolved' ? '#14b8a6' : '#9ca3af'
+                            scale: stage === 'crisis' || stage === 'failed' || stage === 'dead' ? 5 : stage === 'resolved' ? 0.2 : 1,
+                            backgroundColor: stage === 'crisis' || stage === 'failed' ? '#ef4444' : stage === 'dead' ? '#7f1d1d' : stage === 'resolved' ? '#14b8a6' : '#9ca3af'
                         }}
                         transition={{ type: "spring", stiffness: 100 }}
                         className="w-8 h-8 rounded-full"
